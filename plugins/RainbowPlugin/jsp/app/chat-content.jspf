@@ -1,0 +1,15 @@
+ <!-- start: Content -->
+            <div class="chat-content">
+                <!-- start: Content side -->
+                <div class="content-sidebar">
+            <%@ include file='/plugins/RainbowPlugin/jsp/app/content-side.jspf' %>
+   
+                </div>
+                <!-- end: Content side -->
+                
+                <!-- start: Conversation -->
+            <%@ include file='/plugins/RainbowPlugin/jsp/app/conversation.jspf' %>
+               
+                <!-- end: Conversation -->
+            </div>
+            <!-- end: Content -->

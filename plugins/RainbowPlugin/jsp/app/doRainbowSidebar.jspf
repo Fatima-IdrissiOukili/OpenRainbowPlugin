@@ -1,0 +1,25 @@
+<%@ page import="com.jalios.jcmsplugin.rainbow.model.Contact" %>
+<%@ page import="com.jalios.jcmsplugin.rainbow.model.DocumentationSamples" %>
+
+  <div class="sidebar">
+  <div class="search-bar">
+    <input type="text" placeholder="Search...">
+  </div>
+  <ul class="contacts-list">
+    <jalios:dataList collection="<%= DocumentationSamples.getSampleContacts() %>" var="item">
+      <jalios:dataListItem data="${item}">
+        <%
+          Contact contact = (Contact) pageContext.getAttribute("item");
+        %>
+        <li class="contact">
+          <div class="contact-avatar"><%= contact.getTitle().substring(0, 2).toUpperCase() %></div>
+          <div class="contact-info">
+            <div class="contact-name"><%= contact.getTitle() %></div>
+            <div class="contact-status"><%= contact.getEmail() %></div>
+          </div>
+        </li>
+      </jalios:dataListItem>
+    </jalios:dataList>
+  </ul>
+</div>
+

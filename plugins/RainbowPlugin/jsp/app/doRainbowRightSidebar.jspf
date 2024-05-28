@@ -1,0 +1,4 @@
+<jalios:appSidebar css="no-focus">
+  <!-- Contenu du sidebar droit -->
+  <div class="right-sidebar-content"></div>
+</jalios:appSidebar>

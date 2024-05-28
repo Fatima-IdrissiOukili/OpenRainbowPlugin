@@ -1,0 +1,7 @@
+data.$id.shortcut.jcmsplugin.Rainbow.title: Rainbow 
+
+jcmsplugin.rainbowplugin.applicationID: application ID
+jcmsplugin.rainbowplugin.secretkey: Sekret Key
+
+
+extra.Member.jcmsplugin.rainbowplugin.Token:Token de Rainbow
