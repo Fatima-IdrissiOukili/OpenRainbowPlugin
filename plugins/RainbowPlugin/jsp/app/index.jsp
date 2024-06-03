@@ -41,7 +41,7 @@ System.out.println("applicationID: " + applicationID);
     // Initialiser le contexte JCMS
     jcmsContext.setPageTitle("Rainbow");
     jcmsContext.addCSSHeader("/plugins/RainbowPlugin/css/plugin.css");
-    jcmsContext.addJavaScript("/plugins/RainbowPlugin/js/script.js");
+    jcmsContext.addJavaScript("/plugins/RainbowPlugin/js/index.js");
     
  
     Channel channel = Channel.getChannel();
@@ -81,6 +81,7 @@ System.out.println("applicationID: " + applicationID);
 
     String memberData = (account != null) ? account.getUserData().getLoginEmail() : "No data available";
 %>
+
 
 
 
@@ -367,10 +368,16 @@ body {
     border-bottom: 1px solid #e2e8f0; /* slate-300 */
     z-index: 0;
 }
+.content-message-avatar {
+    display: inline-block;
+    position: relative; /* Ajouter pour positionner l'icône de statut */
+    <%--display: flex;--%>
+    align-items: center;
+}
 
 .content-message-image {
-    width: 32px;
-    height: 32px;
+    height: 40px; /* Augmenter la taille de l'avatar */
+    width: 40px;/* Augmenter la taille de l'avatar */
     border-radius: 50%;
     object-fit: cover;
     flex-shrink: 0;
@@ -473,6 +480,7 @@ body {
     border-radius: 50%;
     object-fit: cover;
     margin-right: 8px;
+    position: relative; /* Ajouter pour positionner l'icône de statut */
 }
 
 .conversation-user-name {
@@ -484,19 +492,62 @@ body {
     color: #94a3b8; /* slate-400 */
     font-size: 13px;
 }
+.conversation-user-avatar {
+    position: relative;
+    display: inline-block;
+}
 
-.conversation-user-status::before {
+.conversation-user-status-icon {
+    
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid white; /* Pour ajouter une bordure blanche autour de l'icône de statut */
+    display: inline-block;
+    margin-left:5px;
+}
+
+.content-message-status-icon {
+    pointer-events: none; /* Désactiver les clics */
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 12px;/* Ajuster la taille de l'icône de statut */
+    height: 12px;/* Ajuster la taille de l'icône de statut */
+    border-radius: 50%;
+    border: 2px solid white; /* Pour ajouter une bordure blanche autour de l'icône de statut */
+}
+
+.message-status {
+    display: inline-block;
+    margin-left: 5px;
+    font-size: 12px;
+    color: #94a3b8; /* slate-400 */
+}
+
+.message-status.received {
+    color: #4caf50; /* vert */
+}
+
+.message-status.read {
+    color: #1e88e5; /* bleu */
+}
+
+/*.conversation-user-status::before {
     content: '';
     width: 10px;
     height: 10px;
-    background-color: #e2e8f0; /* slate-300 */
+    background-color: #e2e8f0; /* slate-300 /
     border-radius: 50%;
     vertical-align: middle;
     display: inline-block;
     margin-right: 4px;
-}
+}*/
 
-.conversation-user-status.online::before {
+.conversation-user-status::before {
     background-color: #10b981; /* emerald-500 */
 }
 
@@ -540,17 +591,24 @@ body {
 
 .conversation-wrapper {
     list-style-type: none;
+    padding: 0;
+    margin: 0;
 }
 
 .conversation-item {
     display: flex;
     align-items: flex-end;
-    flex-direction: row-reverse;
     margin-bottom: 16px;
 }
 
 .conversation-item.me {
-    flex-direction: row;
+    justify-content: flex-end;
+    text-align: right;
+}
+
+.conversation-item.other {
+    justify-content: flex-start;
+    text-align: left;
 }
 
 .conversation-item-side {
@@ -559,6 +617,7 @@ body {
 
 .conversation-item.me .conversation-item-side {
     margin-right: 8px;
+    margin-left: 0;
 }
 
 .conversation-item-image {
@@ -569,53 +628,76 @@ body {
     display: block;
 }
 
+.conversation-item-initials {
+    display: flex;
+    width: 40px;
+    height: 40px;
+    background-color: #10b981; /* emerald-500 */
+    color: white;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
 .conversation-item-content {
+    display: flex;
+    flex-direction: column;
+    max-width: 70%;
+}
+
+.conversation-item-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     width: 100%;
 }
 
-.conversation-item-wrapper:not(:last-child) {
-    margin-bottom: 8px;
+.conversation-item.me .conversation-item-wrapper {
+    align-items: flex-start; /* Alignement à gauche pour les messages de l'utilisateur connecté */
 }
 
 .conversation-item-box {
-    max-width: 720px;
+    padding: 12px;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    background-color: #ffffff; /* white */
+    max-width: 100%;
+    min-width: 200px;
+    word-wrap: break-word; /* Ensures long words break properly */
     position: relative;
-    margin-left: auto;
+    text-align: left; /* Alignement du texte à gauche */
 }
 
 .conversation-item.me .conversation-item-box {
-    margin-left: unset;
+    background-color: #10b981; /* emerald-500 */
+    color: white;
+    text-align: left; /* Alignement du texte à gauche */
 }
 
 .conversation-item-text {
-    padding: 12px 16px 8px;
-    background-color: #ffffff; /* white */
-    box-shadow: 0 2px 12px -2px rgba(0, 0, 0, 0.1);
+    margin: 0;
     font-size: 14px;
-    border-radius: 6px;
     line-height: 1.5;
-    margin-left: 32px;
-}
-
-.conversation-item.me .conversation-item-text {
-    margin-left: unset;
-    margin-right: 32px;
-    background-color: #10b981; /* emerald-500 */
-    box-shadow: 0 2px 12px -2px #10b981; /* emerald-500 */
-    color: rgba(255, 255, 255, 0.8);
+    text-align: left; /* Align the text to the left */
 }
 
 .conversation-item-time {
     font-size: 10px;
     color: #94a3b8; /* slate-400 */
-    display: block;
     text-align: right;
     margin-top: 4px;
-    line-height: 1;
+    bottom: -16px;/* Move the time outside the box */
+    position: absolute;
+    right: 0;
+    
 }
 
 .conversation-item.me .conversation-item-time {
-    color: rgba(255, 255, 255, 0.7);
+    <%--color: rgba(255, 255, 255, 0.7);--%>
+    color: #94a3b8; /* slate-400 */
+    right: 0;
+    text-align: left; /* Align the time to the left for 'me' messages */
 }
 
 .conversation-item-dropdown {
@@ -928,8 +1010,18 @@ body {
         display: none;
         padding: 16px;
     }
-    }
+}
+
+.date-separator {
+    text-align: center;
+    color: #888;
+    margin: 20px 0;
+    font-weight: bold;
+}
+
 </style>
+
+
 
 <div id="accessToken" style="display:none;"></div> 
 
