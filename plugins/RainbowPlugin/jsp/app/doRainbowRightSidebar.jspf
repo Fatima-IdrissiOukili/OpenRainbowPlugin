@@ -1,4 +1,64 @@
-<jalios:appSidebar css="no-focus">
-  <!-- Contenu du sidebar droit -->
-  <div class="right-sidebar-content"></div>
-</jalios:appSidebar>
+<div class="user-info-sidebar" id="user-info-sidebar" style="display: none;">
+    <div class="user-profile-header">
+        <div class="user-profile-tabs">
+            <button class="tab active"><i class="ri-user-line"></i></button>
+            <button class="tab"><i class="ri-time-line"></i></button>
+            <button class="tab"><i class="ri-file-line"></i></button>
+        </div>
+        <img id="user-profile-picture" src="https://via.placeholder.com/150" alt="User profile picture" class="user-profile-picture">
+    </div>
+    <div class="user-profile-info">
+        <h2 id="user-name"></h2>
+        <p id="user-type"></p>
+        <p id="user-department"></p>
+        <p id="user-email"></p>
+        <p id="user-company"></p>
+    </div>
+    <div class="user-contact-info">
+        <h3>Informations du contact</h3>
+        <ul>
+            <li style="display: none;">
+                <i class="ri-user-line"></i>
+                <div class="contact-info-wrapper">
+                    <span class="contact-title">Titre :</span>
+                    <span class="contact-detail" id="user-title"></span>
+                </div>
+            </li>
+            <li style="display: none;">
+                <i class="ri-mail-line"></i>
+                <div class="contact-info-wrapper">
+                    <span class="contact-title">E-mail professionnel:</span>
+                    <span class="contact-detail" id="user-emailPro"></span>
+                </div>
+            </li>
+            <li style="display: none;">
+                <i class="ri-map-pin-line"></i>
+                <div class="contact-info-wrapper">
+                    <span class="contact-title">Pays :</span>
+                    <span class="contact-detail" id="user-country"></span>
+                </div>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<div class="user-info-sidebar" id="room-info-sidebar" style="display: none;">
+    <div class="user-profile-header">
+        <div class="user-profile-tabs">
+            <button class="tab active"><i class="ri-user-line"></i></button>
+            <button class="tab"><i class="ri-time-line"></i></button>
+            <button class="tab"><i class="ri-file-line"></i></button>
+        </div>
+        <img id="room-profile-picture" src="https://via.placeholder.com/150" alt="Room profile picture" class="user-profile-picture">
+    </div>
+    <div class="user-profile-info2">
+        <h2>ORGANISATEUR</h2>
+        <div id="organizer-info"></div>
+    </div>
+    <div class="user-contact-info2">
+        <h3>Membres (<span id="members-count">0</span>)</h3>
+        <ul id="room-members-list">
+            <!-- Membres de la room seront ajoutés ici dynamiquement -->
+        </ul>
+    </div>
+</div>

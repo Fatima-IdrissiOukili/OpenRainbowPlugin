@@ -1,6 +1,6 @@
-<form action="" class="content-sidebar-form">
+<form action="" class="content-sidebar-form" id="searchForm">
     <input id="searchInput" type="search" class="content-sidebar-input" placeholder="Search...">
-    <button type="submit" class="content-sidebar-submit"><i class="ri-search-line"></i></button>
+    <button type="submit" class="content-sidebar-submit" onclick="searchByName()"><i class="ri-search-line"></i></button>
 </form>
 <div class="content-messages">
     <ul class="content-messages-list">

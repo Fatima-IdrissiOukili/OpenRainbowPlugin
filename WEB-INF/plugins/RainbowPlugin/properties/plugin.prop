@@ -18,7 +18,7 @@
 #channel.less.plugins/${pluginName}Plugin/css/plugin.css:    plugins/${pluginName}Plugin/css/plugin.less
 
 shortcut.jcmsplugin.rainbow.icon: plugins/RainbowPlugin/images/rainbow.png
-shortcut.jcmsplugin.rainbow.link: plugins/RainbowPlugin/jsp/app/rainbow.jsp
+shortcut.jcmsplugin.rainbow.link: plugins/RainbowPlugin/jsp/app/index.jsp
 
 jcmsplugin.rainbowplugin.applicationID:
 jcmsplugin.rainbowplugin.secretkey:

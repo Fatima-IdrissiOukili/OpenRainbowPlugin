@@ -32,6 +32,8 @@ try {
 <script src="plugins/RainbowPlugin/js/rainbow-sdk.min.js"></script>
 
 <%
+
+
 request.setAttribute("member", RainbowAuthenticator.getCurrentLoggedInMember(request));
 String applicationID = RainbowAuthenticator.getApplicationID();
 String secretKey = RainbowAuthenticator.getSecretKey();
@@ -99,15 +101,18 @@ System.out.println("applicationID: " + applicationID);
 body {
     font-family: 'Inter', sans-serif;
     color: #334155; /* slate-700 */
+     overflow: hidden;
 }
 
 .chat-container {
+    display: flex;
     max-width: 1360px;
-    width: 100%;
-    height: 720px;
+    width:100%;
+    height: 100vh; /*720px;*/
     box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.1);
     background-color: #ffffff; /* white */
     position: relative;
+    <%--overflow: auto;--%>
 }
 
 /* Sidebar */
@@ -117,10 +122,16 @@ body {
     height: 100%;
     display: flex;
     flex-direction: column;
-    position: absolute;
-    left: 0;
+    <%--position: absolute;
+    position: fixed;--%>
+    position: relative;
+    left: 0; /* Déplace la barre latérale vers la gauche */
     top: 0;
-    z-index: 50;
+    bottom: 0;
+    z-index: 1000;
+    flex-shrink: 0;
+    
+  
 }
 
 .chat-sidebar-logo {
@@ -138,6 +149,11 @@ body {
     flex-direction: column;
     height: 100%;
     padding: 16px 0;
+    margin: 0; /* Added this to ensure no default margin */
+}
+
+.chat-sidebar-menu > * {
+    margin: 0; /* Ensure no margin for list items */
 }
 
 .chat-sidebar-menu > * > a {
@@ -186,6 +202,7 @@ body {
 .chat-sidebar-profile {
     margin-top: auto;
     position: relative;
+   
 }
 
 .chat-sidebar-profile-toggle {
@@ -197,6 +214,8 @@ body {
     margin: 0 auto;
     display: block;
     cursor: pointer;
+    margin-top: 20px; /* Adjust this value to move the avatar down */
+    
 }
 
 .chat-sidebar-profile-toggle > img {
@@ -220,12 +239,14 @@ body {
     transform: scale(0.9);
     transform-origin: left bottom;
     transition: all 0.15s ease-in-out;
+    
 }
 
 .chat-sidebar-profile.active .chat-sidebar-profile-dropdown {
     opacity: 1;
     visibility: visible;
     transform: scale(1);
+    
 }
 
 .chat-sidebar-profile-dropdown a {
@@ -253,9 +274,20 @@ body {
 
 /* Content side */
 .chat-content {
-    padding-left: 64px;
     height: 100%;
+    padding: 0 0 0 5px;
     position: relative;
+    flex: 1; /* Make chat-content take the remaining space */
+    margin-bottom:10px;
+    display: flex; /* Ajouté pour permettre le flex-grow des enfants */
+    flex-direction: column;
+    
+        <%-- 
+         padding-left: 64px; /* Garder la distance de la barre latérale */
+         overflow-y: auto; /* Permettre le défilement vertical */
+         
+         <%--margin-right: 280px; /* Prendre en compte la largeur de la barre latérale droite */--%>
+    
     
 }
 
@@ -264,11 +296,14 @@ body {
     background-color: #ffffff; /* white */
     display: flex;
     flex-direction: column;
-    height: 100%;
+    height: 100% ; /* Adjusted to leave some space at the top */
     position: absolute;
-    top: 0;
-    left: 0;
+    top:0px; /* Moved down from the top */
+    left:0; /* Positioned right next to the chat-sidebar */
     justify-content: flex-start; /* Commencer en haut */
+    
+    padding: 0 16px;
+    flex-shrink: 0; /* Ensure the sidebar does not shrink */
    
 }
 
@@ -276,7 +311,9 @@ body {
 .content-sidebar-form {
     position: relative;
     padding: 0 16px;
-    display: flex;
+    display: flex; 
+    margin-top: 25px; /* Ajuster l'espacement en haut de la barre de recherche */
+    left:0; /* Positioned right next to the chat-sidebar */
     
 }
 
@@ -285,10 +322,11 @@ body {
     background-color: #f1f5f9; /* slate-100 */
     border: 1px solid #e2e8f0; /* slate-300 */
     outline: none;
-    width:100% ;
+     width: 100% ; 
+    padding-right: 40px;
     border-radius: 4px;
-    padding-right: 32px;
     font-size: 14px;
+     
 }
 
 .content-sidebar-input:focus {
@@ -299,13 +337,15 @@ body {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    right: 32px;
+    padding: 0; /* Enlever le padding */
+    right: 16px; /* Align button inside the input */
     color: #94a3b8; /* slate-400 */
     background-color: transparent;
     outline: transparent;
     border: none;
     cursor: pointer;
     transition: color 0.15s ease-in-out;
+        <%--right: 32px;--%>  
 }
 
 .content-sidebar-submit:hover {
@@ -371,8 +411,8 @@ body {
 .content-message-avatar {
     display: inline-block;
     position: relative; /* Ajouter pour positionner l'icône de statut */
-    <%--display: flex;--%>
     align-items: center;
+     <%--display: flex;--%>
 }
 
 .content-message-image {
@@ -427,9 +467,10 @@ body {
 /* Conversation */
 .conversation {
     background-color: #f1f5f9; /* slate-100 */
-    height: 100%;
+    height: 100vh;
     padding-left: 256px;
     display: none;
+    flex-direction: column;
 }
 
 .conversation.active {
@@ -442,6 +483,11 @@ body {
     background-color: #ffffff; /* white */
     display: flex;
     align-items: center;
+    
+    position: sticky;
+    top: 0;
+    z-index: 1;
+   
 }
 
 .conversation-back {
@@ -513,14 +559,20 @@ body {
 .content-message-status-icon {
     pointer-events: none; /* Désactiver les clics */
     position: absolute;
-    bottom: 0;
-    right: 0;
+    bottom: -2px; /* Ajustez selon la position souhaitée */
+    left: 26px; /* Ajustez cette valeur pour positionner horizontalement */
     width: 12px;/* Ajuster la taille de l'icône de statut */
     height: 12px;/* Ajuster la taille de l'icône de statut */
     border-radius: 50%;
     border: 2px solid white; /* Pour ajouter une bordure blanche autour de l'icône de statut */
+    background-size: cover; /* Assurez-vous que l'icône est bien contenue */
+    background-repeat: no-repeat; /* Assurez-vous que l'icône ne se répète pas */
+    background-position: center; /* Positionnement au centre */
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.25); /* Ombre grise */
+    background-color: #fff; /* Fond blanc pour améliorer la visibilité */
 }
 
+//
 .message-status {
     display: inline-block;
     margin-left: 5px;
@@ -534,7 +586,7 @@ body {
 
 .message-status.read {
     color: #1e88e5; /* bleu */
-}
+}//
 
 /*.conversation-user-status::before {
     content: '';
@@ -584,9 +636,10 @@ body {
 
 .conversation-main {
     overflow-y: auto;
-    overflow-x: hidden;
-    height: 100%;
+    <%--height: 100%;--%>
     padding: 16px;
+     padding-bottom: 150px; /* Augmentez la marge inférieure pour laisser de la place pour la zone de saisie */
+       flex-grow: 1;
 }
 
 .conversation-wrapper {
@@ -691,6 +744,20 @@ body {
     position: absolute;
     right: 0;
     
+}
+
+.conversation-item-time .fas {
+    margin-left: 5px;
+    font-size: 12px;
+    color: #94a3b8; /* slate-400 */
+}
+
+.conversation-item-time .fas.received {
+    color: #6b7280; /* gray */
+}
+
+.conversation-item-time .fas.read {
+    color: #4caf50; /* green */
 }
 
 .conversation-item.me .conversation-item-time {
@@ -825,7 +892,14 @@ body {
     padding: 8px 16px;
     background-color: #ffffff; /* white */
     display: flex;
-    align-items: flex-end;
+    align-items: center;
+    ///
+   z-index: 1;
+    bottom: 0;
+    position: fixed;
+    width: 952px; /* Ajustez en fonction de votre layout */
+    
+   
 }
 
 .conversation-form-group {
@@ -833,6 +907,7 @@ body {
     position: relative;
     margin-left: 16px;
     margin-right: 16px;
+      
 }
 
 .conversation-form-input {
@@ -938,11 +1013,19 @@ body {
 
 @media screen and (max-width: 767px) {
     .chat-sidebar {
-        top: unset;
+       <%-- top: unset;
         bottom: 0;
         width: 100%;
-        height: 48px;
+        height: 48px;--%>
+	    width: 100%;
+	    background-color: #f1f5f9; /* slate-100 */
+	    height: 48px;
+	    display: flex;
+	    flex-direction: row;
+	    <%-- flex-shrink: 0;--%>
+	    position: relative;
     }
+    
     .chat-sidebar-logo {
         display: none;
     }
@@ -974,6 +1057,12 @@ body {
         left: unset;
         right: 16px;
     }
+.chat-sidebar-profile.active .chat-sidebar-profile-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+    border: 1px solid red; /* Temporary for debugging */
+}
 
     .conversation,
     .chat-content {
@@ -1019,6 +1108,284 @@ body {
     font-weight: bold;
 }
 
+/* Style pour l'icône de statut de l'utilisateur */
+#user-profile-image {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+#user-status-icon {
+    position: absolute;
+    bottom: -2px;
+    right: 12px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid white;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.25);
+}
+/* Remove list markers */
+.chat-sidebar li {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+/*rignt side bar */
+
+/* Assurez-vous que la section principale prend en compte la nouvelle disposition */
+.chat-main {
+    display: flex;
+    flex-grow: 1;
+    height: 100%;
+    overflow: hidden; /* Assurer que le contenu ne déborde pas */
+    position: relative; /* Pour le positionnement de la barre latérale droite */
+}
+
+
+/* Sidebar droite */
+.user-info-sidebar {
+    width: 330px;
+    background-color: #F9FAFB; /* Jaune pour vérification */
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid #e2e8f0; /* slate-200 */
+    box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1); /* ombre pour la barre latérale droite */
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0; /* Ensure the sidebar does not shrink */
+    }
+    
+
+
+.user-profile-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    margin-bottom: 16px;
+}
+
+.user-profile-picture {
+    width: 100%; /* Full width */
+    height: 200px; /* Maintain aspect ratio */
+    object-fit: cover;
+    margin-bottom: 0;
+}
+
+.user-profile-tabs {
+    display: flex;
+    justify-content: space-between;
+    width: 100%; /* Full width */
+    margin-bottom: 0px; /* Remove bottom margin */
+}
+
+.tab {
+    flex: 1; /* Share available space equally */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background-color: #f1f5f9; /* slate-100 */
+    border-radius: 0; /* Square shape */
+    cursor: pointer;
+    color: #475569; /* slate-600 */
+    height: 50px; /* Ensure consistent height */
+    border-left: 1px solid #e2e8f0; /* Border between tabs */
+}
+
+.tab:first-child {
+    border-left: none; /* Remove left border for the first tab */
+}
+
+.tab.active {
+    background-color: #10b981; /* emerald-500 */
+    color: #ffffff; /* white */
+}
+/////
+.user-profile-info {
+    text-align: center;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Centre le texte */
+    justify-content: center; /* Centre le texte verticalement */
+    width: 100%;
+    
+}
+
+
+.user-profile-info h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    text-align: center;
+    
+}   
+
+.user-profile-info p {
+    font-size: 14px;
+    color: #6b7280; /* gray-500 */
+    margin-bottom: 4px;
+    text-align: center;
+    
+}
+
+
+.user-contact-info {
+    padding: 0 16px;
+    margin-right: 8px;
+}
+
+.user-contact-info h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    margin-right: 8px;
+}
+
+.user-contact-info ul {
+    list-style-type: none;
+    padding: 0;
+     margin-right: 8px; 
+}
+
+.user-contact-info li {
+    font-size: 14px;
+    color: #6b7280;
+    margin-bottom: 8px; /* Ajout d'un espacement supplémentaire entre les éléments */
+    display: flex;
+    align-items: flex-start; /* Aligne les éléments verticalement au début */
+    margin-right: 8px;
+}
+
+.user-contact-info li i {
+    display: inline-block;
+    margin-right: 8px; /* Espacement entre l'icône et le texte */
+    flex-shrink: 0; /* Empêche l'icône de rétrécir */
+    font-size: 20px; /* Augmente la taille des icônes */
+}
+
+.user-contact-info li .contact-info-wrapper {
+    display: block; /* Assurez-vous que le conteneur est un bloc */
+}
+
+.user-contact-info li .contact-title {
+    display: block; /* Affiche le titre en bloc */
+    font-weight: 600; /* Met le titre en gras pour le différencier */
+    margin-right: 4px;
+}
+
+.user-contact-info li .contact-detail {
+    display: block; /* Affiche le détail en bloc */
+    font-weight: normal; /* Assurez-vous que le détail est en poids normal */
+}
+
+.user-profile-info2 {
+    text-align: left; /* Align text to the left */
+    padding-left: 16px; /* Add padding for better alignment */
+    margin-bottom: 16px;
+}
+
+.user-profile-info2 h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.user-profile-info2 p {
+    font-size: 14px;
+    color: #6b7280; /* gray-500 */
+    margin-bottom: 4px;
+}
+
+.user-contact-info2 {
+    padding: 0 16px;
+}
+
+.user-contact-info2 h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.user-contact-info2 ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+.user-contact-info2 li {
+    font-size: 14px;
+    color: #6b7280;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+}
+
+.user-contact-info2 li i {
+    margin-right: 8px;
+}
+
+#room-members-list li,
+.organizer-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+#room-members-list img,
+.organizer-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    margin-right: 8px;
+}
+
+.organizer-avatar {
+    margin-right: 12px;
+}
+
+#room-members-list span,
+.organizer-details span {
+    margin-right: 5px;
+    display: inline-block;
+}
+
+#room-members-list .member-details,
+.organizer-details {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    flex-grow: 1;
+}
+
+.member-name,
+.organizer-name {
+    font-weight: bold;
+    margin-bottom: 2px;
+}
+
+.member-company,
+.organizer-company {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+#organizer-info {
+    margin-bottom: 20px;
+}
 </style>
 
 
@@ -1095,16 +1462,27 @@ console.log('Token:', token);
     <script type="module" src="plugins/RainbowPlugin/js/index.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.2.0/fonts/remixicon.css" rel="stylesheet"> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     
         
          <section class="chat-section">
             <div class="chat-container">
+            
             <aside class="chat-sidebar">
              <%@ include file='/plugins/RainbowPlugin/jsp/app/chat-sidebar.jspf' %>
             </aside>
+           
+            <!-- Contenu principal du chat avec la barre latérale droite incluse -->
+           
             <div class="chat-content">
               <%@ include file='/plugins/RainbowPlugin/jsp/app/chat-content.jspf' %>
             </div>
+           
+             <!-- Nouvelle barre latérale droite pour les informations de l'utilisateur -->
+              <aside class="user-info-sidebar">
+              <%@ include file='/plugins/RainbowPlugin/jsp/app/doRainbowRightSidebar.jspf' %>
+              </aside>
+         
             </div>
          </section> 
 

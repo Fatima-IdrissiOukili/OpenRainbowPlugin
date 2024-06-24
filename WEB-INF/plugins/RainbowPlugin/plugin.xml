@@ -12,6 +12,9 @@
     <java package="com.jalios.jcmsplugin.rainbow.model" />
   </java-classes>
 
+<!--<plugincomponents>
+  <policyfilter class="com.jcmsplugin.rainbow.component.RainbowShortcutPolicyFilter" />
+</plugincomponents>-->
   
 
   <private-files>
