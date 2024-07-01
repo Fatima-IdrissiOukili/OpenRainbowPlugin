@@ -16,7 +16,6 @@ $.fn.dispatchEvent = function(eventName, detail) {
     return this;
 };
 
-////////////////////////////////////
 
 // Function to update sidebar with conversation details
 function updateSidebar(conversation) {
@@ -166,6 +165,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     });
+
 });
 
 
@@ -175,101 +175,106 @@ let mediaRecorder;
 let audioChunks = [];
 
 document.querySelector('.conversation-form-record').addEventListener('click', async function(e) {
-const isRecording = this.classList.contains('recording');
+    const isRecording = this.classList.contains('recording');
 
-if (isRecording) {
-    mediaRecorder.stop();
-    this.classList.remove('recording');
-    this.innerHTML = '<i class="ri-mic-line"></i>';
-} else {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    mediaRecorder = new MediaRecorder(stream);
-    mediaRecorder.ondataavailable = event => {
-        audioChunks.push(event.data);
-    };
-    mediaRecorder.onstop = async () => {
-        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-        audioChunks = [];
-        await sendAudioMessage(audioBlob);
-    };
-    mediaRecorder.start();
-    this.classList.add('recording');
-    this.innerHTML = '<i class="ri-stop-circle-line"></i>';
-}
+    if (isRecording) {
+        mediaRecorder.stop();
+        this.classList.remove('recording');
+        this.innerHTML = '<i class="ri-mic-line"></i>';
+    } else {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            mediaRecorder.ondataavailable = event => {
+                audioChunks.push(event.data);
+            };
+            mediaRecorder.onstop = async () => {
+                const audioBlob = new Blob(audioChunks, { type: 'audio/mp4' });
+                audioChunks = [];
+                await sendAudioMessage(audioBlob);
+            };
+            mediaRecorder.start();
+            this.classList.add('recording');
+            this.innerHTML = '<i class="ri-stop-circle-line"></i>';
+        } catch (error) {
+            console.error('Error accessing media devices:', error);
+        }
+    }
 });
 
 async function sendAudioMessage(audioBlob) {
-const activeConversation = document.querySelector('#conversation');
-const conversationId = activeConversation.getAttribute('data-conversation-id');
+    const activeConversation = document.querySelector('#conversation');
+    const conversationId = activeConversation.getAttribute('data-conversation-id');
+    console.log('Active conversation ID:', conversationId);
 
-if (conversationId) {
-    try {
-        const audioFile = new File([audioBlob], 'audio_message.webm', { type: 'audio/webm' });
-        await sendFileMessage(conversationId, audioFile, "Audio message");
-        console.log('Audio message sent successfully.');
-        appendAudioMessageToConversation(audioFile, true);
-    } catch (error) {
-        console.error('Error sending audio message:', error);
+    if (conversationId) {
+        try {
+            const conversation = await rainbowSDK.conversations.getConversationById(conversationId);
+            if (!conversation) {
+                console.error('Conversation not found for ID:', conversationId);
+                return;
+            }
+            const audioFile = new File([audioBlob], 'audio_message.mp4', { type: 'audio/mp4' });
+            await sendFileMessage(conversation, audioFile, "Audio message");
+            console.log('Audio message sent successfully.');
+            appendAudioMessageToConversation(audioFile, true);
+        } catch (error) {
+            console.error('Error sending audio message:', error);
+        }
+    } else {
+        console.error('No active conversation found.');
     }
-} else {
-    console.error('No active conversation found.');
 }
 
-}
-
-async function sendFileMessage(conversationId, file, messageText) {
-try {
-const conversation = await rainbowSDK.conversations.getConversationById(conversationId);
-const sentMessage = await rainbowSDK.im.sendMessageToConversation(conversation, {
-message: messageText,
-type: "file",
-file: file,
-lang: "en",
-});
-console.log('File message sent successfully:', sentMessage);
-} catch (error) {
-console.error('Error sending file message:', error);
-}
+async function sendFileMessage(conversation, file, messageText) {
+    try {
+        const sentMessage = await rainbowSDK.im.sendMessageToConversation(conversation, messageText, {
+            type: 'file',
+            file: file,
+            lang: 'en'
+        });
+        console.log('File message sent successfully:', sentMessage);
+    } catch (error) {
+        console.error('Error sending file message:', error);
+    }
 }
 
 function appendAudioMessageToConversation(audioFile, isCurrentUser, messageId = '') {
-const conversationWrapper = document.querySelector('.conversation-wrapper');
-const messageElement = document.createElement('li');
-messageElement.classList.add('conversation-item');
-if (isCurrentUser) {
-messageElement.classList.add('me');
-} else {
-messageElement.classList.add('other');
-}
+    const conversationWrapper = document.querySelector('.conversation-wrapper');
+    const messageElement = document.createElement('li');
+    messageElement.classList.add('conversation-item');
+    if (isCurrentUser) {
+        messageElement.classList.add('me');
+    } else {
+        messageElement.classList.add('other');
+    }
 
+    const audioUrl = URL.createObjectURL(audioFile);
 
-const audioUrl = URL.createObjectURL(audioFile);
-
-const messageContent = `
-    <div class="conversation-item-side">
-        ${!isCurrentUser ? `<img class="conversation-item-image" src="" alt="Profile image">` : ''}
-    </div>
-    <div class="conversation-item-content">
-        <div class="conversation-item-wrapper">
-            <div class="conversation-item-box" data-message-id="${messageId}">
-                <div class="conversation-item-text">
-                    <audio controls>
-                        <source src="${audioUrl}" type="audio/webm">
-                        Your browser does not support the audio element.
-                    </audio>
-                    <div class="conversation-item-time">
-                        ${new Date().toLocaleTimeString()}
+    const messageContent = `
+        <div class="conversation-item-side">
+            ${!isCurrentUser ? `<img class="conversation-item-image" src="" alt="Profile image">` : ''}
+        </div>
+        <div class="conversation-item-content">
+            <div class="conversation-item-wrapper">
+                <div class="conversation-item-box" data-message-id="${messageId}">
+                    <div class="conversation-item-text">
+                        <audio controls>
+                            <source src="${audioUrl}" type="audio/mp4">
+                            Your browser does not support the audio element.
+                        </audio>
+                        <div class="conversation-item-time">
+                            ${new Date().toLocaleTimeString()}
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-`;
-messageElement.innerHTML = messageContent;
-conversationWrapper.appendChild(messageElement);
-scrollToBottom();
+    `;
+    messageElement.innerHTML = messageContent;
+    conversationWrapper.appendChild(messageElement);
+    scrollToBottom();
 }
-
 
 
 /////////////////////////////////////////////////////////////////////
@@ -397,6 +402,7 @@ async function searchById(id) {
 
 
 
+
 let allConversations = [];
 
 async function getAllConversations() {
@@ -417,6 +423,12 @@ async function getAllConversations() {
 
 // Fonction de recherche par nom
 async function getConversationByName(name) {
+    if (name.trim() === "") {
+        // Si le champ de recherche est vide, afficher toutes les conversations
+        await displayConversations(allConversations);
+        return;
+    }
+
     try {
         const usersFound = await rainbowSDK.contacts.searchByName(name, 10);
         const filteredConversations = allConversations.filter(conversation => {
@@ -444,6 +456,10 @@ async function getConversationByName(name) {
 }
 
 
+document.getElementById('searchInput').addEventListener('input', function() {
+    const searchQuery = this.value.trim();
+    getConversationByName(searchQuery); // Appeler la fonction getConversationByName lors de la saisie dans le champ de recherche
+});
 
 document.addEventListener('DOMContentLoaded', function() {
     console.log('DOM entièrement chargé et analysé');
@@ -456,14 +472,6 @@ document.addEventListener('DOMContentLoaded', function() {
             getConversationByName(searchQuery); // Appeler la fonction getConversationByName lors du clic sur le bouton de recherche
         });
     }
-
-    // Événement pour afficher toutes les conversations lorsque le champ de recherche est vide
-    document.getElementById('searchInput').addEventListener('input', function() {
-        const searchQuery = this.value.trim();
-        if (searchQuery === "") {
-            displayConversations(allConversations); // Afficher toutes les conversations si la recherche est vide
-        }
-    });
 
     getAllConversations(); // Assurez-vous d'appeler cette fonction pour initialiser les conversations
 });
@@ -628,10 +636,10 @@ async function displayConversations(conversations) {
         let missedCounter = conversation.missedCounter || 0;
 
         try {
-            const messagesResponse = await rainbowSDK.im.getMessagesFromConversation(conversation.id, 1);
+            const messagesResponse = await rainbowSDK.im.getMessagesFromConversation(conversation.id, 30); // Fetch last 30 messages
             const messages = Array.isArray(messagesResponse) ? messagesResponse : messagesResponse.messages;
             if (messages && messages.length > 0) {
-                const lastMessage = messages[0];
+                const lastMessage = messages[messages.length - 1]; // Get the last message
                 lastMessageText = lastMessage.data;
                 const messageDate = new Date(lastMessage.date);
                 lastMessageTime = messageDate.toLocaleTimeString();
@@ -665,6 +673,8 @@ async function displayConversations(conversations) {
 }
 
 
+
+// Fonction pour attacher les événements de clic aux éléments de conversation
 async function attachConversationClickEvents() {
     document.querySelectorAll('.content-messages-list a[data-conversation]').forEach(element => {
         element.addEventListener('click', async function(e) {
@@ -678,17 +688,25 @@ async function attachConversationClickEvents() {
                 return;
             }
 
+            // Retirer la classe active des autres éléments
+            document.querySelectorAll('.content-messages-list > .active-conversation').forEach(function(item) {
+                item.classList.remove('active-conversation');
+            });
+
+            // Ajouter la classe active à l'élément cliqué
+            this.parentElement.classList.add('active-conversation');
+
             const activeConversation = document.querySelector('#conversation');
             activeConversation.setAttribute('data-conversation-id', conversationId);
             console.log('Displaying messages for conversationId:', conversationId); // Log to verify
             await displayMessages(conversationId);
             await markAllMessagesAsRead(conversationId);
-            
+
             const conversation = await rainbowSDK.conversations.getConversationById(conversationId);
-              if (conversation) {
+            if (conversation) {
                 updateSidebar(conversation);
             }
-         
+
             if (conversation.room) {
                 const userName = conversation.room.name || '[Room Name not available]';
                 const userImage = conversation.room.avatar || 'https://via.placeholder.com/40';
@@ -697,7 +715,6 @@ async function attachConversationClickEvents() {
                 document.querySelector('.conversation-user-status').innerText = ''; // Remove status text for room
                 document.querySelector('.conversation-user-image').src = userImage;
                 document.querySelector('.conversation-user-status-icon').style.display = 'none'; // Hide status icon for room
-                //updateSidebar(conversation);
 
             } else if (contactId) {
                 const userName = this.querySelector('.content-message-name').innerText;
@@ -709,13 +726,11 @@ async function attachConversationClickEvents() {
                 document.querySelector('.conversation-user-image').src = userImage;
                 document.querySelector('.conversation-user-status-icon').src = getPresenceColor(contact.imStatus);
                 document.querySelector('.conversation-user-status-icon').style.display = 'block'; // Show status icon for contact
-                  
+
                 // Update presence status for contact
                 updatePresenceStatus(contact.id, contact.imStatus);
-                //updateSidebar(conversation);
             }
 
-                
             document.querySelectorAll('.conversation').forEach(function(i) {
                 i.classList.remove('active');
             });
@@ -726,11 +741,11 @@ async function attachConversationClickEvents() {
                 unreadMessagesElement.textContent = '0';
                 unreadMessagesElement.style.display = 'none';
             }
-            
-            // Vider l'input de recherche
+
+            // Clear the search input
             document.getElementById('searchInput').value = '';
 
-            // Afficher toutes les conversations après la sélection d'une conversation trouvée
+            // Ensure the conversations list is displayed without reordering
             displayConversations(allConversations);
         });
     });
@@ -738,9 +753,6 @@ async function attachConversationClickEvents() {
 
 
 
-
-
-///
 document.addEventListener(rainbowSDK.im.RAINBOW_ONNEWIMMESSAGERECEIVED, async function(event) {
     let message = event.detail.message;
     let conversation = event.detail.conversation;
@@ -766,8 +778,11 @@ document.addEventListener(rainbowSDK.im.RAINBOW_ONNEWIMMESSAGERECEIVED, async fu
     if (activeConversationId === conversation.id) {
         await markAllMessagesAsRead(conversation.id);
     }
+   
 });
 
+    
+    
 function updatePresenceStatus(contactId, status) {
     console.log(`Updating presence status for contactId: ${contactId}, status: ${status}`);
 
@@ -1002,6 +1017,21 @@ document.querySelectorAll('[data-conversation]').forEach(function(item) {
 
 ////////////////////////////////////////////////////appel/////////////////////////////
 
+document.addEventListener('DOMContentLoaded', async function() {
+    const voiceCallButton = document.querySelector('#voice-call-button');
+    const videoCallButton = document.querySelector('#video-call-button');
+
+    if (voiceCallButton) {
+        voiceCallButton.addEventListener('click', initiateVoiceCall);
+    }
+
+    if (videoCallButton) {
+        videoCallButton.addEventListener('click', initiateVideoCall);
+    }
+
+    await checkWebRtcCapabilities();
+});
+
 async function checkMediaPermissions() {
     try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
@@ -1015,123 +1045,181 @@ async function checkMediaPermissions() {
 }
 
 async function checkWebRtcCapabilities() {
-    const hasCamera = rainbowSDK.webRTC.hasACamera();
-    const canMakeCall = rainbowSDK.webRTC.canMakeAudioVideoCall();
-    
-    console.log('Camera available:', hasCamera);
-    console.log('Can make Audio/Video calls:', canMakeCall);
-
-    const mediaPermissionsGranted = await checkMediaPermissions();
-
-    if (!canMakeCall || !mediaPermissionsGranted) {
-        console.error("WebRTC is not supported or media permissions not granted in your browser.");
-        return false;
-    }
-    
-    return true;
-}
-
-document.addEventListener('DOMContentLoaded', function() {
-    checkWebRtcCapabilities();
-});
-
-async function testWebRTC() {
     try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        console.log('WebRTC is supported and media devices are accessible');
-        stream.getTracks().forEach(track => track.stop());
-        if (rainbowSDK.webRTC.canMakeAudioVideoCall()) {
-        console.log('WebRTC is supported.');
-        } else {
-        console.log('WebRTC is not supported.');
-    }
-    } catch (error) {
-        console.error('WebRTC is not supported or media devices are not accessible:', error);
-    }
-}
+        const hasCamera = await rainbowSDK.webRTC.hasACamera();
+        const canMakeCall = await rainbowSDK.webRTC.canMakeAudioVideoCall();
+        
+        console.log('Camera available:', hasCamera);
+        console.log('Can make Audio/Video calls:', canMakeCall);
 
-function checkWebRtcSupport() {
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        console.log('WebRTC is supported.');
+        const mediaPermissionsGranted = await checkMediaPermissions();
+
+        if (!canMakeCall || !mediaPermissionsGranted) {
+            console.error("WebRTC is not supported or media permissions not granted in your browser.");
+            return false;
+        }
+
         return true;
-    } else {
-        console.log('WebRTC is not supported.');
+    } catch (error) {
+        console.error('Error checking WebRTC capabilities:', error);
         return false;
     }
 }
 
-function checkMediaDevices() {
-    return navigator.mediaDevices.getUserMedia({ audio: true, video: true })
-        .then(function(stream) {
-            console.log('Access to media devices granted.');
-            stream.getTracks().forEach(function(track) {
-                track.stop();
-            });
-            return true;
-        })
-        .catch(function(err) {
-            console.error('Error accessing media devices:', err);
-            return false;
-        });
-}
-
-async function initializeWebRtcCheck() {
-    const webrtcSupported = checkWebRtcSupport();
-    if (!webrtcSupported) {
-        return;
-    }
-    
-    const mediaDevicesAccessible = await checkMediaDevices();
-    if (mediaDevicesAccessible) {
-        console.log('WebRTC is supported and media devices are accessible.');
-    } else {
-        console.log('WebRTC is supported but media devices are not accessible.');
-    }
-}
-
-document.addEventListener('DOMContentLoaded', initializeWebRtcCheck);
-
-async function initiateVoiceCall() {
-    if (!rainbowSDK.webRTC.canMakeAudioVideoCall()) {
-        console.error("Your browser does not support WebRTC");
-        return;
-    }
-
+async function getActiveConversation() {
     const activeConversation = document.querySelector('#conversation');
     const conversationId = activeConversation.getAttribute('data-conversation-id');
-
     if (!conversationId) {
         console.error('No active conversation found.');
+        return null;
+    }
+    const conversation = await rainbowSDK.conversations.getConversationById(conversationId);
+    return conversation;
+}
+
+async function initiateVoiceCall() {
+    if (!await checkWebRtcCapabilities()) {
+        return;
+    }
+
+    const conversation = await getActiveConversation();
+    if (!conversation) {
+        return;
+    }
+
+    const contact = conversation.contact;
+    if (!contact) {
+        console.error('Contact not found for the active conversation.');
         return;
     }
 
     try {
-        const conversation = await rainbowSDK.conversations.getConversationById(conversationId);
-        const contact = conversation.contact;
-
-        if (contact) {
-            const webRTCService = rainbowSDK.webRTC;
-            const call = await webRTCService.callInAudio(contact.id);
-            console.log('Call initiated:', call);
-            updateCallStatus(call, conversationId);
-        } else {
-            console.error('Contact not found for the active conversation.');
-        }
+        const webRTCService = rainbowSDK.webRTC;
+        const call = await webRTCService.callInAudio(contact.id);
+        console.log('Voice call initiated:', call);
+        updateCallStatus(call, conversation.id);
     } catch (error) {
         console.error('Error initiating voice call:', error);
     }
 }
 
-document.addEventListener('DOMContentLoaded', function() {
-    const callButton = document.querySelector('#voice-call-button');
-    if (callButton) {
-        callButton.addEventListener('click', function() {
-            initiateVoiceCall();
-        });
+async function initiateVideoCall() {
+    if (!await checkWebRtcCapabilities()) {
+        return;
     }
+
+    const conversation = await getActiveConversation();
+    if (!conversation) {
+        return;
+    }
+
+    const contact = conversation.contact;
+    if (!contact) {
+        console.error('Contact not found for the active conversation.');
+        return;
+    }
+
+    try {
+        const webRTCService = rainbowSDK.webRTC;
+        const call = await webRTCService.callInVideo(contact.id);
+        console.log('Video call initiated:', call);
+        updateCallStatus(call, conversation.id);
+    } catch (error) {
+        console.error('Error initiating video call:', error);
+    }
+}
+
+function updateCallStatus(call, conversationId) {
+    console.log(`Call status updated for conversation ${conversationId}:`, call.status);
+}
+
+// Listener pour gérer les erreurs WebRTC
+function onWebRTCErrorHandled(event) {
+    let errorSDK = event.detail;
+    console.log("WebRTC ERROR", errorSDK);
+}
+document.addEventListener(rainbowSDK.webRTC.RAINBOW_ONWEBRTCERRORHANDLED, onWebRTCErrorHandled);
+
+// Listener pour les changements d'état des appels WebRTC
+function onWebRTCCallChanged(event) {
+    let call = event.detail;
+    switch(call.status.value) {
+        case call.Status.UNKNOWN.value:
+            rainbowSDK.webRTC.hideLocalVideo();
+            rainbowSDK.webRTC.hideRemoteVideo(call.id);
+            break;
+        default:
+            break;
+    }
+}
+document.addEventListener(rainbowSDK.webRTC.RAINBOW_ONWEBRTCCALLSTATECHANGED, onWebRTCCallChanged);
+/////////////////////////////////////////////////appel//////////////////////////////////////////
+
+
+document.addEventListener('DOMContentLoaded', () => {
+    applyBackgroundImage();
+    createLoader()
+        .then(() => {
+            console.log('Loader and background image loaded successfully.');
+        })
+        .catch((error) => {
+            console.error(error);
+        });
+
+    onReady();
 });
 
-/////////////////////////////////////////////////appel//////////////////////////////////////////
+function applyBackgroundImage() {
+    const bgImage = new Image();
+    bgImage.src = '/jcms/plugins/RainbowPlugin/images/mountain__bg.jpg';
+
+    bgImage.onload = () => {
+        document.body.style.backgroundImage = `url('${bgImage.src}')`;
+        document.body.style.backgroundSize = 'cover';
+        document.body.style.backgroundPosition = 'center';
+        document.body.style.height = '100vh';
+        document.body.style.margin = '0';
+    };
+
+    bgImage.onerror = () => {
+        console.error('Background image failed to load.');
+    };
+}
+
+function createLoader() {
+    return new Promise((resolve, reject) => {
+        const loader = document.createElement('div');
+        loader.setAttribute('id', 'loader');
+
+        const loaderStyle = {
+            position: 'fixed',
+            top: '0',
+            left: '0',
+            height: '5px',
+            backgroundColor: 'blue',
+            width: '0',
+            transition: 'width 2s'
+        };
+
+        for (const [key, value] of Object.entries(loaderStyle)) {
+            loader.style[key] = value;
+        }
+
+        document.body.appendChild(loader);
+
+        window.addEventListener('load', () => {
+            loader.style.width = '100%';
+        });
+
+        loader.addEventListener('transitionend', () => {
+            setTimeout(() => {
+                loader.style.display = 'none';
+            }, 4000);
+        });
+
+        resolve();
+    });
+}
 
 let connectedUser = null;
 
@@ -1147,8 +1235,7 @@ let onReady = function onReady() {
                 console.log("Successfully connected as", account);
                 getAllConversations();
                 updateSidebar(conversation);
-                 
-                
+
                 connectedUser = rainbowSDK.contacts.getConnectedUser(); 
                 if (connectedUser && connectedUser.id) {
                     console.log("Connected User:", connectedUser);
@@ -1171,6 +1258,12 @@ let onReady = function onReady() {
                     //getAllConversations(),
                 ]);
             })
+            .then(function() {
+                setTimeout(function() {
+                   // Reload the page after successful authentication
+                    window.location.reload();
+                }, 1000);
+            })
             .catch(function(err) {
                 console.error("Error during search or network addition:", err);
                 if (err.message.includes("Unauthorized") || err.message.includes("invalid_token")) {
@@ -1181,6 +1274,7 @@ let onReady = function onReady() {
         console.error("Missing token, redirect the user to the login page.");
     }
 };
+
 
 let onStarted = async function onStarted() {
     console.log('[Hello World] :: On SDK Started!');
@@ -1396,3 +1490,6 @@ function startStatusUpdateInterval() {
 }
 
 startStatusUpdateInterval();
+
+
+

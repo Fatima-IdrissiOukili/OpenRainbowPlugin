@@ -20,7 +20,7 @@
         </div>
         <div class="conversation-buttons">
             <button type="button" id="voice-call-button"><i class="ri-phone-fill"></i></button>
-            <button type="button"><i class="ri-vidicon-line"></i></button>
+            <button type="button" id="video-call-button"><i class="ri-vidicon-line"></i></button>
             <button type="button"><i class="ri-information-line"></i></button>
         </div>
     </div>
@@ -41,9 +41,7 @@
 <!-- end: Conversation -->
 
 
-     
-     
-     
+
      
      
      

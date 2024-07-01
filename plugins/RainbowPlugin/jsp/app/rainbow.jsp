@@ -17,6 +17,46 @@
 <script src="https//cdn.jsdelivr.net/momentjs/2.15.1/moment-with-locales.min.js"></script>
 <script src="plugins/RainbowPlugin/js/vendors-sdk.min.js"></script>
 <script src="plugins/RainbowPlugin/js/rainbow-sdk.min.js"></script>
+<style>
+    body {
+        background-image: url('/jcms/plugins/RainbowPlugin/images/mountain__bg.jpg');
+        background-size: cover;
+        background-position: center;
+        height: 100vh;
+        margin: 0;
+       
+    }
+     
+    
+    #logo-container {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    #logo {
+        width: 100%;
+        max-height: 100px;
+    }
+    #loader {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 5px;
+        background-color: blue;
+        width: 0;
+        transition: width 2s;
+    }
+    
+       #alcatel-logo {
+        position: fixed;
+        bottom: 0;
+        right: 0;
+        margin: 10px;
+        width: 200px; /* Adjust the width as needed */
+        background: none; /* Ensure no background is displayed */
+    }
+</style>
 
 <%
     request.setAttribute("loggedMember", RainbowAuthenticator.getCurrentLoggedInMember(request));
@@ -25,6 +65,16 @@
     String secretKey = RainbowAuthenticator.getSecretKey();
     System.out.println("applicationID: " + applicationID);
 %>
+
+<!-- HTML for Loader and Logo -->
+<div id="loader"></div>
+<div id="logo-container">
+    <img id="logo" src="https://web-sandbox.openrainbow.com/cacheV2/images/logo__rainbow--text.svg" alt="Rainbow Logo">
+</div>
+<!-- Alcatel Logo -->
+<img id="alcatel-logo" src="/jcms/plugins/RainbowPlugin/images/alcatel-lucent.png" alt="Alcatel Logo">
+
+
 
 <script>
   var token = '<%= token %>';
@@ -43,4 +93,6 @@
       window.location.href = '/jcms/plugins/RainbowPlugin/jsp/app/index.jsp';
   }
 </script>
+
+
 <script type='module' src='plugins/RainbowPlugin/js/index.js'></script>

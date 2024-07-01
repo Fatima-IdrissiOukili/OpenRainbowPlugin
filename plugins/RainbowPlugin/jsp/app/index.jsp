@@ -199,6 +199,61 @@ body {
     visibility: visible;
 }
 
+///
+.chat-sidebar-bottom-menu {
+    list-style-type: none;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 0;
+    margin: 0;
+    position: absolute;
+    bottom: 20px;
+    width: 100%;
+}
+
+.chat-sidebar-bottom-menu > * {
+    margin-bottom: 16px; /* Add bottom margin to ensure spacing */
+}
+
+.chat-sidebar-bottom-menu > * > a {
+    display: block;
+    text-align: center;
+    padding: 12px 8px;
+    font-size: 24px;
+    text-decoration: none;
+    color: #94a3b8; /* slate-400 */
+    position: relative;
+    transition: color 0.15s ease-in-out;
+}
+
+.chat-sidebar-bottom-menu > * > a:hover {
+    color: #475569; /* slate-600 */
+}
+
+.chat-sidebar-bottom-menu > * > a::before {
+    content: attr(data-title);
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 10px);
+    border-radius: 4px;
+    transform: translateY(-50%);
+    font-size: 13px;
+    padding: 6px 12px;
+    background-color: rgba(0, 0, 0, 0.6);
+    color: #ffffff; /* white */
+    opacity: 0;
+    visibility: hidden;
+    white-space: nowrap; /* Ensure that text does not wrap */
+    transition: all 0.15s ease-in-out;
+}
+
+.chat-sidebar-bottom-menu > * > a:hover::before {
+    left: calc(100% + 16px);
+    opacity: 1;
+    visibility: visible;
+}
+///
+
 .chat-sidebar-profile {
     margin-top: auto;
     position: relative;
@@ -273,6 +328,45 @@ body {
 }
 
 /* Content side */
+
+
+/* Container for icons above the search bar */
+.content-sidebar-icons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+    margin-top: 20px; /* Adjust the top margin as needed */
+}
+
+.sound-icon-wrapper, .notification-button, .toggle-container {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    color: #94a3b8; /* slate-400 */
+    font-size: 20px;
+    transition: color 0.15s ease-in-out;
+}
+
+.sound-icon-wrapper:hover, .notification-button:hover, .toggle-container:hover {
+    color: #475569; /* slate-600 */
+}
+
+.notification-button {
+    position: relative;
+}
+
+.notification-counter {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background-color: #ef4444; /* red-500 */
+    color: white;
+    border-radius: 50%;
+    padding: 2px 6px;
+    font-size: 12px;
+}
+/* Container for icons above the search bar */
 .chat-content {
     height: 100%;
     padding: 0 0 0 5px;
@@ -312,9 +406,10 @@ body {
     position: relative;
     padding: 0 16px;
     display: flex; 
-    margin-top: 25px; /* Ajuster l'espacement en haut de la barre de recherche */
-    left:0; /* Positioned right next to the chat-sidebar */
-    
+    margin-top: 40px; /* Ajuster l'espacement en haut de la barre de recherche */
+    margin-left: -10px; /* Déplacer vers la gauche */
+    width: 266px;
+    bottom:30px;
 }
 
 .content-sidebar-input {
@@ -326,6 +421,7 @@ body {
     padding-right: 40px;
     border-radius: 4px;
     font-size: 14px;
+    left:0;
      
 }
 
@@ -355,12 +451,15 @@ body {
 .content-messages {
     overflow-y: auto;
     height: 100%;
-    margin-top:16px;
+    margin-top:0px;  /*16px;*/
+    margin-left: -10px; /* Déplacer vers la gauche */
+     padding-top: 0px; /* Add some padding if needed */
 }
 
 .content-messages-list {
     list-style-type: none;
-    padding: 8px 0;
+    padding:0;/* 8px 0;*/
+   
 }
 
 .content-messages-list > * > a {
@@ -377,6 +476,13 @@ body {
 
 .content-messages-list > .active > a {
     background-color: #f1f5f9; /* slate-100 */
+     color: #004d40; /* Changez cette couleur selon vos besoins //*/
+}
+
+
+.content-messages-list > .active-conversation > a {
+    background-color: #e2e8f0; /* Couleur de fond pour la conversation active */
+    color: #004d40; /* Couleur de texte pour la conversation active */
 }
 
 .content-message-title {
@@ -387,7 +493,7 @@ body {
     font-weight: 500;
     margin-bottom: 2px;
     position: relative;
-     
+    
 }
 
 .content-message-title > * {
@@ -1386,6 +1492,29 @@ body {
 #organizer-info {
     margin-bottom: 20px;
 }
+
+#loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 5px;
+    background-color: blue;
+    width: 0;
+    transition: width 2s;
+}
+
+#logo-container {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+#logo {
+    width: 200px;
+    height: auto;
+}
 </style>
 
 
@@ -1464,7 +1593,7 @@ console.log('Token:', token);
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.2.0/fonts/remixicon.css" rel="stylesheet"> 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     
-        
+ 
          <section class="chat-section">
             <div class="chat-container">
             
