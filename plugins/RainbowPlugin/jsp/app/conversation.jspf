@@ -1,4 +1,8 @@
 <!-- start: Conversation -->
+
+<%@ include file="callPopupAudio.jsp" %>
+<%@ include file="callPopupVideo.jsp" %>
+
 <div class="conversation conversation-default active">
     <i class="ri-chat-3-line"></i>
     <p>Select chat and view conversation!</p>
@@ -30,17 +34,126 @@
         </ul>
     </div>
     <div class="conversation-form">
-        <button type="button" class="conversation-form-button"><i class="ri-emotion-line"></i></button>
+   
+ <button type="button" class="conversation-form-button emoji-selector" id="emojiSelector">
+        <i class="ri-emotion-line"></i>
+    </button>
+
+    <!-- Sélecteur d'emoji caché par défaut -->
+    <div id="emoji-picker" style="display: none;">
+        <div class="input-container" id="emoji-container">
+            <input id="emojiSearch" type="text" placeholder="Search...">
+        </div>
+        <ul id="emojiList" class="emoji-list"></ul>
+    </div>
+        
         <div class="conversation-form-group">
             <textarea class="conversation-form-input" rows="1" placeholder="Type here..."></textarea>
             <button type="button" class="conversation-form-record"  id="record-audio-button"><i class="ri-mic-line"></i></button> 
         </div>
         <button type="button" class="conversation-form-button conversation-form-submit"><i class="ri-send-plane-2-line"></i></button>
     </div>
+    
+       
 </div>
+
+
+
+<script>
+
+//Variables et éléments de l'interface utilisateur
+const emojiSelector = document.getElementById('emojiSelector'); 
+const emojiList = document.getElementById('emojiList');
+const emojiPicker = document.getElementById('emoji-picker');
+const emojiSearch = document.getElementById('emojiSearch');
+
+// Obtenir une référence au conteneur d'emoji
+const emojiContainer = document.getElementById('emoji-container');
+
+// Afficher ou masquer le sélecteur d'emoji lors du clic sur le bouton
+emojiSelector.addEventListener('click', (event) => {
+    event.stopPropagation();
+    
+    if (emojiPicker.style.display === 'none' || emojiPicker.style.display === '') {
+        emojiPicker.style.display = 'block';
+    } else {
+        emojiPicker.style.display = 'none';
+    }
+});
+
+// Masquer l'emoji picker lorsqu'on clique ailleurs sur la page
+document.addEventListener('click', (event) => {
+    if (!emojiPicker.contains(event.target) && !emojiSelector.contains(event.target)) {
+        emojiPicker.style.display = 'none';
+    }
+});
+
+// Charger les emojis depuis l'API
+fetch('https://emoji-api.com/emojis?access_key=e43a29c5060677a496b3efb14cbf87dcaf152c9e')
+    .then(res => res.json())
+    .then(data => loadEmoji(data));
+
+// Fonction pour charger les emojis et ajouter des événements de clic
+function loadEmoji(data) {
+    data.forEach(emoji => {
+        let li = document.createElement('li');
+        li.setAttribute('emoji-name', emoji.slug);
+        li.textContent = emoji.character;
+        
+        // Ajouter un événement de clic pour ajouter l'emoji à l'input
+        li.addEventListener('click', () => {
+            const messageInput = document.querySelector('.conversation-form-input');
+            messageInput.value += emoji.character; // Ajouter l'emoji à l'input
+            emojiPicker.style.display = 'none'; // Masquer le sélecteur d'emoji après sélection
+            messageInput.focus(); // Revenir à l'input
+        });
+        
+        emojiList.appendChild(li);
+    });
+}
+
+// Fonction de recherche d'emoji
+emojiSearch.addEventListener('keyup', (e) => {
+    let value = e.target.value.toLowerCase();
+    let emojis = document.querySelectorAll('#emojiList li');
+    emojis.forEach(emoji => {
+        if (emoji.getAttribute('emoji-name').toLowerCase().includes(value)) {
+            emoji.style.display = "flex";
+        } else {
+            emoji.style.display = "none";
+        }
+    });
+});
+</script>
+
+
+
+
 <!-- end: Conversation -->
 
 
+<!-- Audio Call Popup -->
+<div class="calling-popup" id="audioCallPopup" style="display:none;">
+    <img id="audioCallAvatar" class="contact-avatar" src="" alt="Contact Avatar">
+    <p id="audioCallName" class="contact-name"></p>
+    <p class="call-type">Incoming audio call</p>
+    <div class="buttons-container">
+        <button class="accept-button" id="acceptAudioCallButton"><i class="ri-mic-fill" style="margin-right: 10px;"></i> Accept</button>
+        <button class="decline-button" id="declineAudioCallButton">Decline</button>
+    </div>
+</div>
+
+<!-- Video Call Popup -->
+<div class="calling-popup" id="videoCallPopup" style="display:none;">
+    <img id="videoCallAvatar" class="contact-avatar" src="" alt="Contact Avatar">
+    <p id="videoCallName" class="contact-name"></p>
+    <p class="call-type">Incoming video call</p>
+    <div class="buttons-container">
+        <button class="accept-button" id="acceptAudioCallVideoButton"><i class="ri-mic-fill" style="margin-right: 10px;"></i> Answer in audio</button>
+        <button class="accept-button" id="acceptVideoCallButton"><i class="ri-video-chat-fill" style="margin-right: 10px;"></i> Answer in video</button>
+        <button class="decline-button" id="declineVideoCallButton">Decline</button>
+    </div>
+</div>
 
      
      

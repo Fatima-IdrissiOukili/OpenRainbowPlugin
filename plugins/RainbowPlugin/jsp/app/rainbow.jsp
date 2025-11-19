@@ -56,6 +56,8 @@
         width: 200px; /* Adjust the width as needed */
         background: none; /* Ensure no background is displayed */
     }
+    
+   
 </style>
 
 <%

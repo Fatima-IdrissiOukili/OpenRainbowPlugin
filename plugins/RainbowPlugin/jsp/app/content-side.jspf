@@ -12,7 +12,7 @@
     </div>
 </div>
 <form action="" class="content-sidebar-form" id="searchForm">
-    <input id="searchInput" type="search" class="content-sidebar-input" placeholder="Search...">
+    <input id="searchInput" type="search" class="content-sidebar-input" placeholder="Personnes,bulles...">
     <button type="submit" class="content-sidebar-submit" onclick="searchByName()"><i class="ri-search-line"></i></button>
 </form>
 <div class="content-messages">

@@ -16,6 +16,7 @@ $.fn.dispatchEvent = function(eventName, detail) {
     return this;
 };
 
+ 
 
 // Function to update sidebar with conversation details
 function updateSidebar(conversation) {
@@ -335,6 +336,7 @@ function appendMessageToConversation(message, isCurrentUser) {
     scrollToBottom();
 }
 
+// Function to send message on button click
 document.querySelector('.conversation-form-submit').addEventListener('click', async () => {
     const messageInput = document.querySelector('.conversation-form-input');
     const messageContent = messageInput.value.trim();
@@ -347,10 +349,11 @@ document.querySelector('.conversation-form-submit').addEventListener('click', as
     if (conversationId) {
         await sendMessage(conversationId, messageContent);
         messageInput.value = ""; // Clear the input field
-         scrollToBottom(); // Ensure the scroll is at the bottom
+        scrollToBottom(); // Ensure the scroll is at the bottom
     }
 });
 
+// Function to send message on Enter key
 document.querySelector('.conversation-form-input').addEventListener('keypress', async (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
@@ -364,10 +367,11 @@ document.querySelector('.conversation-form-input').addEventListener('keypress', 
         if (conversationId) {
             await sendMessage(conversationId, messageContent);
             e.target.value = ""; // Clear the input field
-             scrollToBottom(); // Ensure the scroll is at the bottom
+            scrollToBottom(); // Ensure the scroll is at the bottom
         }
     }
 });
+
 ///////////////////////////////////////////////////////////////
 
 
@@ -1015,144 +1019,272 @@ document.querySelectorAll('[data-conversation]').forEach(function(item) {
     });
 });
 
-////////////////////////////////////////////////////appel/////////////////////////////
+////////////////////////////////////////////////////appel///////////////////////////////
 
-document.addEventListener('DOMContentLoaded', async function() {
-    const voiceCallButton = document.querySelector('#voice-call-button');
-    const videoCallButton = document.querySelector('#video-call-button');
+// Variables globales pour la gestion des appels
+let currentCallingContact;
+let newMoreInfos;
+let currentCall;
 
-    if (voiceCallButton) {
-        voiceCallButton.addEventListener('click', initiateVoiceCall);
-    }
-
-    if (videoCallButton) {
-        videoCallButton.addEventListener('click', initiateVideoCall);
-    }
-
-    await checkWebRtcCapabilities();
-});
-
-async function checkMediaPermissions() {
-    try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        console.log('Access to media devices granted.');
-        stream.getTracks().forEach(track => track.stop());
-        return true;
-    } catch (error) {
-        console.error('Error accessing media devices:', error);
-        return false;
-    }
+// Fonction pour obtenir l'ID de la conversation en cours
+function getCurrentConversationId() {
+    const activeConversation = document.querySelector('#conversation');
+    return activeConversation ? activeConversation.getAttribute('data-conversation-id') : null;
 }
 
-async function checkWebRtcCapabilities() {
-    try {
-        const hasCamera = await rainbowSDK.webRTC.hasACamera();
-        const canMakeCall = await rainbowSDK.webRTC.canMakeAudioVideoCall();
-        
-        console.log('Camera available:', hasCamera);
-        console.log('Can make Audio/Video calls:', canMakeCall);
+// Fonction pour initialiser les appels
+function Call() {
+    const moreInfos = document.querySelector('.more-infos');
+    let oldMoreInfos;
+    const callButton = document.getElementById('voice-call-button');
+    const videoCallButton = document.getElementById('video-call-button');
+    let endCallButton;
+    const userAvatar = document.querySelector('.calling-interface .user-avatar');
+    let waveAnimation;
+    let phoneIcon;
+    let callTimer;
+    let Videos;
+    let avatarContainer;
+    let callDuration = 0;
+    let callInterval;
+    let contactId;
 
-        const mediaPermissionsGranted = await checkMediaPermissions();
+    // Démarrer le minuteur d'appel
+    function startCallTimer() {
+        callInterval = setInterval(() => {
+            callDuration++;
+            const minutes = Math.floor(callDuration / 60);
+            const seconds = callDuration % 60;
+            callTimer.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }, 1000);
+    }
 
-        if (!canMakeCall || !mediaPermissionsGranted) {
-            console.error("WebRTC is not supported or media permissions not granted in your browser.");
+    // Arrêter le minuteur d'appel
+    function stopCallTimer() {
+        clearInterval(callInterval);
+    }
+
+    // Réinitialiser le minuteur d'appel
+    function resetCallTimer() {
+        callDuration = 0;
+        callTimer.textContent = '00:00';
+    }
+
+    // Afficher l'interface d'appel
+    function showCallingInterface() {
+        const currentConversationId = getCurrentConversationId();
+        if (currentConversationId) {
+            let conversation = rainbowSDK.conversations.getConversationById(currentConversationId);
+            moreInfos.innerHTML = "";
+            moreInfos.style.width = "70%";
+            moreInfos.innerHTML = `<div class="calling-interface">
+                <video id="globalVideoTag" autoplay style="display:none;"></video>
+                <audio id="globalAudioTag" autoplay style="display:none;"></audio>
+                <div class="call-timer" id="callTimer">00:00</div>
+                <div class="avatar-container">
+                    <div class="wave-animation"></div>
+                    <img class="user-avatar" id="userAvatar" src="${conversation.avatar}" alt="User Avatar">
+                    <i class="ri-phone-fill phone-icon"></i>
+                </div>
+                <div class="videos">
+                    <div class="item_video"><video id="largevideo" autoplay></video></div>
+                    <div class="item_video"><video id="minivideo" class="minivideo" autoplay muted></video></div>
+                </div>
+                <button class="end-call-button">Hang Up</button>
+                </div>`;
+            endCallButton = moreInfos.querySelector('.end-call-button');
+            waveAnimation = moreInfos.querySelector('.wave-animation');
+            phoneIcon = moreInfos.querySelector('.phone-icon');
+            Videos = moreInfos.querySelector('.videos');
+            callTimer = moreInfos.querySelector('.call-timer');
+            avatarContainer = moreInfos.querySelector('.avatar-container');
+        }
+    }
+
+    // Attacher le flux vidéo aux éléments vidéo
+    function attachStreamToVideoElements() {
+        rainbowSDK.webRTC.showLocalVideo();
+    }
+
+    // Cacher l'interface d'appel
+    function hideCallingInterface() {
+        moreInfos.innerHTML = "";
+        moreInfos.style.width = "280px";
+        moreInfos.innerHTML += oldMoreInfos;
+        stopCallTimer();
+        resetCallTimer();
+    }
+
+    // Vérifier et demander l'accès aux périphériques
+    async function checkDeviceAccess() {
+        try {
+            // Demander l'accès au microphone
+            await navigator.mediaDevices.getUserMedia({ audio: true });
+            console.log("Microphone access granted.");
+
+            // Demander l'accès à la caméra
+            await navigator.mediaDevices.getUserMedia({ video: true });
+            console.log("Camera access granted.");
+
+            return true;
+        } catch (error) {
+            console.error("Error accessing devices:", error);
+            showPopup("Please allow access to your microphone and camera.");
+            return false;
+        }
+    }
+
+    // Vérifier les données pour l'appel
+    async function checkData() {
+        const currentConversationId = getCurrentConversationId();
+        if (currentConversationId) {
+            contactId = rainbowSDK.conversations.getConversationById(currentConversationId).contact.id;
+        } else {
+            console.error('currentConversationId is not set');
+        }
+
+        if (!await checkDeviceAccess()) {
             return false;
         }
 
         return true;
-    } catch (error) {
-        console.error('Error checking WebRTC capabilities:', error);
-        return false;
+    }
+
+    // Fonction pour initier un appel audio
+    async function callInAudio() {
+        if (!await checkData()) return;
+
+        const currentConversationId = getCurrentConversationId();
+        startCall(currentConversationId);
+        rainbowSDK.webRTC.callInAudio(contactId).then(res => {
+            if (res.label === "OK") {
+                console.log("Audio call initiated successfully.");
+                currentCallingContact = currentConversationId;
+                oldMoreInfos = moreInfos.innerHTML;
+                showCallingInterface();
+                showPopup('audioCallPopup');
+                waveAnimation.style.display = 'none';
+                phoneIcon.style.display = 'block';
+                Videos.style.display = 'none';
+                if (endCallButton) {
+                    endCallButton.style.marginTop = '60%';
+                    endCallButton.addEventListener('click', function() {
+                        rainbowSDK.webRTC.release(currentCall.id).then(() => {
+                            hideCallingInterface();
+                            console.log("Call ended successfully.");
+                        }).catch(err => {
+                            console.error("Error ending call:", err);
+                        });
+                    });
+                } else {
+                    console.error('endCallButton not found in the DOM');
+                }
+                newMoreInfos = moreInfos.innerHTML;
+            } else {
+                console.error("Failed to initiate audio call:", res);
+            }
+        }).catch(err => {
+            console.error("Error initiating audio call:", err);
+            if (err.message.includes("getUserMedia failure")) {
+                showPopup("Rainbow can't access your camera or microphone.");
+            }
+        });
+    }
+
+    // Fonction pour initier un appel vidéo
+    async function callInVideo() {
+        if (!await checkData()) return;
+
+        const currentConversationId = getCurrentConversationId();
+        startCall(currentConversationId);
+        rainbowSDK.webRTC.callInVideo(contactId).then(res => {
+            if (res.label === "OK") {
+                currentCallingContact = currentConversationId;
+                showCallingInterface();
+                showPopup('videoCallPopup');
+
+                waveAnimation.style.display = 'none';
+                phoneIcon.style.display = 'block';
+                Videos.style.display = 'none';
+                if (endCallButton) {
+                    endCallButton.style.marginTop = '60%';
+                    endCallButton.addEventListener('click', function() {
+                        rainbowSDK.webRTC.release(currentCall.id).then(() => {
+                            hideCallingInterface();
+                            console.log("Call ended successfully.");
+                        }).catch(err => {
+                            console.error("Error ending call:", err);
+                        });
+                    });
+                } else {
+                    console.error('endCallButton not found in the DOM');
+                }
+                newMoreInfos = moreInfos.innerHTML;
+            } else {
+                console.error("Failed to initiate video call:", res);
+            }
+        }).catch(err => {
+            console.error("Error initiating video call:", err);
+            if (err.message.includes("getUserMedia failure")) {
+                showPopup("Rainbow can't access your camera or microphone.");
+            }
+        });
+    }
+
+    if (callButton) {
+        callButton.addEventListener('click', function() {
+            console.log("Call button clicked");
+            oldMoreInfos = moreInfos.innerHTML;
+            callInAudio();
+        });
+    } else {
+        console.error('callButton not found in the DOM');
+    }
+
+    if (videoCallButton) {
+        videoCallButton.addEventListener('click', function() {
+            console.log("Video call button clicked");
+            oldMoreInfos = moreInfos.innerHTML;
+            callInVideo();
+        });
+    } else {
+        console.error('videoCallButton not found in the DOM');
     }
 }
 
-async function getActiveConversation() {
-    const activeConversation = document.querySelector('#conversation');
-    const conversationId = activeConversation.getAttribute('data-conversation-id');
-    if (!conversationId) {
-        console.error('No active conversation found.');
-        return null;
-    }
-    const conversation = await rainbowSDK.conversations.getConversationById(conversationId);
-    return conversation;
-}
-
-async function initiateVoiceCall() {
-    if (!await checkWebRtcCapabilities()) {
-        return;
-    }
-
-    const conversation = await getActiveConversation();
-    if (!conversation) {
-        return;
-    }
-
-    const contact = conversation.contact;
-    if (!contact) {
-        console.error('Contact not found for the active conversation.');
-        return;
-    }
-
-    try {
-        const webRTCService = rainbowSDK.webRTC;
-        const call = await webRTCService.callInAudio(contact.id);
-        console.log('Voice call initiated:', call);
-        updateCallStatus(call, conversation.id);
-    } catch (error) {
-        console.error('Error initiating voice call:', error);
+function showPopup(popupId) {
+    const popup = document.getElementById(popupId);
+    if (popup) {
+        popup.style.display = 'block';
+    } else {
+        console.error(`Popup with ID ${popupId} not found`);
     }
 }
 
-async function initiateVideoCall() {
-    if (!await checkWebRtcCapabilities()) {
-        return;
-    }
-
-    const conversation = await getActiveConversation();
-    if (!conversation) {
-        return;
-    }
-
-    const contact = conversation.contact;
-    if (!contact) {
-        console.error('Contact not found for the active conversation.');
-        return;
-    }
-
-    try {
-        const webRTCService = rainbowSDK.webRTC;
-        const call = await webRTCService.callInVideo(contact.id);
-        console.log('Video call initiated:', call);
-        updateCallStatus(call, conversation.id);
-    } catch (error) {
-        console.error('Error initiating video call:', error);
+function hidePopup(popupId) {
+    const popup = document.getElementById(popupId);
+    if (popup) {
+        popup.style.display = 'none';
+    } else {
+        console.error(`Popup with ID ${popupId} not found`);
     }
 }
 
-function updateCallStatus(call, conversationId) {
-    console.log(`Call status updated for conversation ${conversationId}:`, call.status);
+// Fonction pour charger et afficher les popups JSP
+function loadPopup(url) {
+    fetch(url)
+        .then(response => response.text())
+        .then(data => {
+            console.log('Popup data loaded:', data); // Add this line for debugging
+            const popupContainer = document.createElement('div');
+            popupContainer.innerHTML = data;
+            document.body.appendChild(popupContainer);
+        })
+        .catch(error => console.error('Error loading popup:', error));
 }
 
-// Listener pour gérer les erreurs WebRTC
-function onWebRTCErrorHandled(event) {
-    let errorSDK = event.detail;
-    console.log("WebRTC ERROR", errorSDK);
-}
-document.addEventListener(rainbowSDK.webRTC.RAINBOW_ONWEBRTCERRORHANDLED, onWebRTCErrorHandled);
+Call();
 
-// Listener pour les changements d'état des appels WebRTC
-function onWebRTCCallChanged(event) {
-    let call = event.detail;
-    switch(call.status.value) {
-        case call.Status.UNKNOWN.value:
-            rainbowSDK.webRTC.hideLocalVideo();
-            rainbowSDK.webRTC.hideRemoteVideo(call.id);
-            break;
-        default:
-            break;
-    }
-}
-document.addEventListener(rainbowSDK.webRTC.RAINBOW_ONWEBRTCCALLSTATECHANGED, onWebRTCCallChanged);
 /////////////////////////////////////////////////appel//////////////////////////////////////////
 
 
@@ -1235,6 +1367,8 @@ let onReady = function onReady() {
                 console.log("Successfully connected as", account);
                 getAllConversations();
                 updateSidebar(conversation);
+                Call();
+
 
                 connectedUser = rainbowSDK.contacts.getConnectedUser(); 
                 if (connectedUser && connectedUser.id) {
@@ -1242,11 +1376,7 @@ let onReady = function onReady() {
                     console.log("Connected User ID:", connectedUser.id);
                     updateUserProfileImage();
                     updatePresenceStatus(connectedUser.id, connectedUser.imStatus || 'online');
-                    checkWebRtcCapabilities();
-                    checkMediaPermissions();
-                    checkWebRtcSupport();
-                    checkMediaDevices();
-                    initializeWebRtcCheck();
+                   
                     startStatusUpdateInterval();
                 } else {
                     console.error("Error: connectedUser or connectedUser.id is undefined.");
@@ -1256,6 +1386,7 @@ let onReady = function onReady() {
                 return Promise.all([
                     searchByName("Meryem Idrissi"),
                     //getAllConversations(),
+                    Call(),
                 ]);
             })
             .then(function() {

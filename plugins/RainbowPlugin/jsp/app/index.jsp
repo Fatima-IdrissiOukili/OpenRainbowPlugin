@@ -1264,8 +1264,9 @@ body {
     border-left: 1px solid #e2e8f0; /* slate-200 */
     box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1); /* ombre pour la barre latérale droite */
     position: relative;
-    z-index: 1;
-    flex-shrink: 0; /* Ensure the sidebar does not shrink */
+    z-index: 1; /* Assure que la sidebar est au-dessus d'autres éléments */
+    flex-shrink: 0; /* Empêche la barre latérale de se rétrécir */
+    
     }
     
 
@@ -1376,6 +1377,7 @@ body {
     margin-right: 8px; /* Espacement entre l'icône et le texte */
     flex-shrink: 0; /* Empêche l'icône de rétrécir */
     font-size: 20px; /* Augmente la taille des icônes */
+     
 }
 
 .user-contact-info li .contact-info-wrapper {
@@ -1515,6 +1517,78 @@ body {
     width: 200px;
     height: auto;
 }
+
+/* Container pour le bouton et le sélecteur d'emoji */
+.emoji-container {
+    position: relative;
+    display: inline-block;
+    margin-right: 5px; /* Espace entre le bouton emoji et la zone de saisie */
+}
+
+/* Picker d'emoji */
+#emoji-picker {
+    display: none;
+    position: absolute; /* Position absolue pour ne pas affecter la mise en page */
+    bottom: 50px; /* Ajustez selon votre mise en page */
+    left: 0px; /* Ajustez selon votre mise en page */
+    background: #fff;
+    border: 1px solid #ddd;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+    padding: 10px;
+    z-index: 1000; /* Assurez-vous que le picker est au-dessus des autres éléments */
+     border-radius: 25px;
+    
+}
+
+#emoji-picker.active {
+    display: block; /* Affiche quand la classe "active" est présente */
+}
+
+
+
+/* Liste des emojis */
+.emoji-list {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    width: 300px;
+    height: 300px;
+    overflow-y: auto; /* Ajoute un scroll vertical si la liste est trop longue */
+    overflow-x: hidden; /* Cache tout débordement horizontal */
+    
+}
+
+ul.emoji-list {
+  background-color: white;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 0 1rem 1rem;
+  border-radius: 0;
+}
+
+ul.emoji-list li {
+  height: 35px;
+  width: 35px;
+  border-radius: 0.25rem;
+  font-size: 1.5rem;
+}
+
+.input-container input {
+  border-radius: 25px;
+  border: 1px solid #eee;
+  width: 80%;
+  padding: 0.5rem 1rem;
+  outline: none;
+  
+  
+}
+
 </style>
 
 
@@ -1592,7 +1666,11 @@ console.log('Token:', token);
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.2.0/fonts/remixicon.css" rel="stylesheet"> 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/emojionearea/3.4.2/emojionearea.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/emojionearea/3.4.2/emojionearea.js"></script>
+
+
  
          <section class="chat-section">
             <div class="chat-container">
@@ -1615,5 +1693,5 @@ console.log('Token:', token);
             </div>
          </section> 
 
- 
+  
  
